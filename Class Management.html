@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">I Education</title>
+    <link id="favicon" rel="icon" href="">
+    
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --late: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+        
+        body { background-color: var(--bg-body); color: #1e293b; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* --- Navbar --- */
+        nav {
+            background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .nav-brand { font-size: 1.5rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-brand img { height: 32px; width: auto; border-radius: 4px; }
+        .nav-clock { background: #f1f5f9; padding: 6px 12px; border-radius: 8px; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums; }
+
+        /* --- Buttons --- */
+        .btn { padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(37,99,235,0.2); }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-outline { background: white; border: 1px solid #cbd5e1; color: #475569; }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-warning { background: var(--warning); color: white; } 
+        .btn-warning:hover { background: #d97706; }
+
+        /* --- Layout --- */
+        .container {
+            width: 98%; max-width: 100%; margin: 20px auto; padding: 0 20px;
+            display: grid; grid-template-columns: 400px 1fr; gap: 20px;
+        }
+        @media (max-width: 1100px) { .container { grid-template-columns: 1fr; } }
+
+        /* --- Cards --- */
+        .card {
+            background: var(--bg-card); border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 24px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; margin-bottom: 25px;
+        }
+        h2 { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+
+        /* --- FLOATING TIMELINE STYLE --- */
+        #timelineCard {
+            position: sticky;
+            top: 85px; 
+            z-index: 50; 
+            border: 2px solid var(--primary); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        /* --- Up Next Panel --- */
+        .hero-card {
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            color: white; border: none; position: relative; overflow: hidden;
+            display: flex; flex-direction: row; justify-content: space-between; align-items: center;
+            padding: 12px 25px !important; min-height: 60px;
+        }
+        .hero-left { display: flex; align-items: center; gap: 20px; flex: 1; overflow: hidden; }
+        .hero-tag { background: rgba(255,255,255,0.25); padding: 5px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .hero-info { display: flex; flex-direction: column; justify-content: center; gap: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hero-name { font-size: 1.3rem; font-weight: 700; line-height: 1.1; }
+        .hero-meta { opacity: 0.9; font-size: 0.85rem; }
+        .hero-timer { font-family: 'Hind Siliguri', monospace; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        /* --- Form --- */
+        label { display: block; margin-bottom: 6px; font-size: 0.8rem; font-weight: 700; color: #475569; text-transform: uppercase; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #fff; transition: 0.2s; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* --- Checkbox Grid --- */
+        .course-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px;
+            background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+            max-height: 150px; overflow-y: auto; width: 100%;
+        }
+        .course-option {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 0.85rem; font-weight: 600; color: #475569;
+            cursor: pointer; padding: 8px 5px; border-radius: 6px; transition: 0.15s;
+            border: 1px solid #e2e8f0; background: #fff; text-align: center; user-select: none;
+        }
+        .course-option input { display: none; } 
+        .course-option:hover { border-color: #cbd5e1; background: #f1f5f9; }
+        .course-option:has(input:checked) {
+            background: var(--primary); color: white; border-color: var(--primary-dark);
+            box-shadow: 0 2px 4px rgba(37,99,235,0.3);
+        }
+
+        .search-mini { padding: 6px 10px; font-size: 0.8rem; margin-bottom: 8px; height: 32px; border-style: dashed; }
+
+        /* --- Stats --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 25px; }
+        .stat-box { background: white; padding: 20px 5px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .stat-num { font-size: 2rem; font-weight: 700; color: #0f172a; line-height: 1; margin-bottom: 5px; }
+        .stat-title { font-size: 0.7rem; color: #64748b; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+        /* --- Table --- */
+        table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        th { text-align: left; padding: 15px; background: #f8fafc; color: #475569; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #334155; }
+        tr:hover td { background: #f8fafc; }
+
+        .status-select { padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; text-align: center; width: 120px; appearance: none; }
+        .status-pending { background: #dbeafe; color: #1e40af; }
+        .status-ongoing { background: #fef3c7; color: #d97706; }
+        .status-done { background: #dcfce7; color: #166534; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        
+        .row-done { background: #f0fdf4 !important; }
+        .row-cancelled { background: #fef2f2 !important; }
+        .row-cancelled td { text-decoration: line-through; opacity: 0.6; }
+        .row-cancelled .status-select { text-decoration: none; opacity: 1; }
+
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; margin-right: 5px; }
+        .badge-live { background: #fee2e2; color: #dc2626; }
+        .badge-rec { background: #f1f5f9; color: #475569; }
+        .badge-paid { background: #fef3c7; color: #d97706; }
+
+        .studio-bar { width: 6px; height: 30px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 10px; }
+
+        /* --- Modal --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 200; backdrop-filter: blur(2px); }
+        .modal { background: white; width: 450px; padding: 20px; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 85vh; overflow-y: auto; }
+        
+        #settingsModal .modal { width: 750px; max-width: 95%; } 
+        .tag-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; margin-bottom: 20px; min-height: 50px; max-height: 180px; overflow-y: auto; padding: 10px; border: 1px solid #f1f5f9; border-radius: 6px; }
+        .tag { background: #f1f5f9; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; color: #334155; display: flex; align-items: center; gap: 6px; border: 1px solid #e2e8f0; white-space: nowrap; }
+
+        .modal-large { width: 800px; max-width: 95%; } 
+        
+        .input-group { display: flex; gap: 10px; align-items: stretch; }
+        .input-group input { flex: 1; width: auto; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; border-left: 4px solid #ef4444; font-weight: 500; }
+        
+        .summary-table { width: 100%; border: 1px solid #e2e8f0; margin-top: 10px; }
+        .summary-table td, .summary-table th { padding: 8px; font-size: 0.85rem; text-align: center; border: 1px solid #eee; }
+        .summary-table th { background: #f1f5f9; font-weight: 700; color: #475569; }
+
+        /* --- LOGIN OVERLAY --- */
+        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f1f5f9; z-index: 10000; display: flex; justify-content: center; align-items: center; }
+        .login-card { background: white; width: 400px; padding: 40px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); text-align: center; }
+        .login-brand { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-bottom: 30px; display:block; }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-card">
+        <span class="login-brand" id="loginBrandDisplay">🎓 I Education</span>
+        <div id="loginError" class="alert-error" style="text-align: left;">Invalid ID or Password</div>
+        
+        <div class="form-group" style="text-align: left;">
+            <label>Login ID</label>
+            <input type="text" id="loginUser" placeholder="admin" onkeypress="handleLoginKey(event)">
+        </div>
+        <div class="form-group" style="text-align: left;">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="••••" onkeypress="handleLoginKey(event)">
+        </div>
+        <button onclick="attemptLogin()" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 1rem;">Secure Login</button>
+        <div style="margin-top: 20px; color: #94a3b8; font-size: 0.8rem;">Authorized Personnel Only</div>
+    </div>
+</div>
+
+<nav>
+    <div class="nav-brand" id="navBrand">
+        <img id="navLogo" src="" style="display:none;">
+        <span id="navText">🎓 I Education</span> 
+    </div>
+    <div style="display:flex; align-items:center; gap:15px;">
+        <div class="nav-clock" id="liveClock">00:00:00</div>
+        <button onclick="openSettings()" class="btn btn-outline">⚙️ Database</button>
+        <button onclick="logout()" class="btn btn-danger" style="background:#fee2e2; color:#ef4444;">🔒 Logout</button>
+    </div>
+</nav>
+
+<div class="container">
+    
+    <div>
+        <div class="card">
+            <h2>📅 Schedule Class</h2>
+            <div id="errorAlert" class="alert-error"></div>
+
+            <form id="bookingForm">
+                <div class="form-group" style="background:#f0f9ff; padding:15px; border-radius:8px; border:1px solid #bae6fd;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <label style="color:#0369a1;">Selected Date</label>
+                        <span onclick="setToday()" style="font-size:0.75rem; color:#0284c7; cursor:pointer; font-weight:700; text-decoration:underline;">JUMP TO TODAY</span>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button type="button" onclick="changeDate(-1)" class="btn btn-outline" style="padding: 10px; border-color: #7dd3fc; color:#0284c7; background:white;">◀</button>
+                        <input type="date" id="date" required onchange="updateView()" style="border-color:#7dd3fc;">
+                        <button type="button" onclick="changeDate(1)" class="btn btn-outline" style="padding: 10px; border-color: #7dd3fc; color:#0284c7; background:white;">▶</button>
+                    </div>
+
+                    <div id="multiDateSection" style="display:none; margin-top:10px; border-top:1px dashed #93c5fd; padding-top:10px;">
+                        <label style="color:#0369a1; font-size:0.75rem;">Additional Dates:</label>
+                        <div style="display:flex; gap:5px; margin-bottom:5px;">
+                            <input type="date" id="extraDate">
+                            <button type="button" class="btn btn-outline" onclick="addExtraDate()">Add</button>
+                        </div>
+                        <div id="extraDateList" class="tag-box" style="min-height:30px; margin:0; padding:5px; background:white;"></div>
+                        <div style="font-size:0.7rem; color:#64748b; margin-top:5px;">* Class will be created for the main date AND all dates above.</div>
+                    </div>
+                    <button type="button" id="btnMultiDateToggle" class="btn btn-outline" style="width:100%; margin-top:5px; font-size:0.8rem; border-style:dashed; color:#0284c7;" onclick="toggleMultiDate()">📅 Select Multiple Dates</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Teacher</label>
+                    <select id="teacher" required onchange="autoSelectSubject()">
+                        <option value="">Select Teacher...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" class="search-mini" id="subjectSearch" placeholder="🔍 Search Subject..." onkeyup="filterDropdown('subject', this.value)">
+                    <select id="subject" required><option value="">Select Subject...</option></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Topic (Optional)</label>
+                    <input type="text" id="topic" placeholder="e.g. Newton's Laws, Vector Calculus...">
+                </div>
+
+                <div class="form-group">
+                    <label>Courses (Optional)</label>
+                    <input type="text" class="search-mini" id="courseSearch" placeholder="🔍 Search Course..." onkeyup="filterGrid('courseList', this.value)">
+                    <div class="course-grid" id="courseList"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="classType">
+                            <option value="Live">🔴 Live</option>
+                            <option value="Recorded">⚫ Recorded</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment (Optional)</label>
+                        <select id="paymentType">
+                            <option value="">Select...</option>
+                            <option value="Paid">💰 Paid</option>
+                            <option value="Free">🎁 Free</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start (12H)</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End (12H)</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+                <input type="hidden" id="lateMinutes" value="0">
+
+                <div class="form-group">
+                    <label>Location(s) (Optional)</label>
+                    <input type="text" class="search-mini" id="locationSearch" placeholder="🔍 Search Location..." onkeyup="filterGrid('locationList', this.value)">
+                    <div class="course-grid" id="locationList"></div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label>Studio</label>
+                        <button type="button" onclick="autoAssignStudio()" class="btn btn-outline" style="padding:2px 8px; font-size:0.7rem; margin-bottom:4px; border-color:#8b5cf6; color:#7c3aed;">✨ Auto Assign</button>
+                    </div>
+                    <select id="studioNumber" required>
+                        <option value="" disabled selected>Select Studio...</option>
+                        <option value="1">🔵 Studio 1</option>
+                        <option value="3">🔴 Studio 3</option>
+                        <option value="4">🟠 Studio 4</option>
+                        <option value="5">🟢 Studio 5</option>
+                        <option value="2">🟣 Home</option> 
+                        <option value="6">🎙️ Podcast Studio</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" id="btnSubmit" class="btn btn-primary" style="flex:1; justify-content:center; padding:12px;">Confirm & Book</button>
+                    <button type="button" id="btnCancelEdit" class="btn btn-danger" style="display:none; padding:12px;" onclick="cancelEdit()">✕</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        
+        <div class="card hero-card" id="nextCardPanel">
+            <div style="padding:10px;">Loading Schedule...</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="stat-total">0</div>
+                <div class="stat-title">Total</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #f59e0b;">
+                <div class="stat-num" id="stat-ongoing" style="color:#f59e0b;">0</div>
+                <div class="stat-title">Ongoing</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #10b981;">
+                <div class="stat-num" id="stat-done" style="color:#10b981;">0</div>
+                <div class="stat-title">Done</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #ef4444;">
+                <div class="stat-num" id="stat-cancel" style="color:#ef4444;">0</div>
+                <div class="stat-title">Cancelled</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #8b5cf6;">
+                <div class="stat-num" id="stat-late" style="color:#8b5cf6;">0</div>
+                <div class="stat-title">Late Classes</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #dc2626;">
+                <div class="stat-num" id="stat-live" style="color:#dc2626;">0</div>
+                <div class="stat-title">Live</div>
+            </div>
+            <div class="stat-box" style="border-bottom: 4px solid #3b82f6;">
+                <div class="stat-num" id="stat-pending" style="color:#3b82f6;">0</div>
+                <div class="stat-title">Pending</div>
+            </div>
+        </div>
+
+        <div class="card" id="timelineCard" style="height: 300px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="margin:0; border:none;">Timeline Visualization</h2>
+                <span style="font-size:0.9rem; font-weight:600; color:#64748b;" id="viewDateLabel"></span>
+            </div>
+            <div style="position:relative; height:100%;">
+                <canvas id="scheduleChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="margin:0; border:none;">Class List</h2>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="openSummaryModal()" class="btn btn-outline" style="font-size:0.8rem;">📊 Summary</button>
+                    <button onclick="openPrintPreview()" class="btn btn-primary" style="font-size:0.8rem; background:#4f46e5;">🖨️ Print / PDF</button>
+                    <button onclick="copyDaySchedule()" class="btn btn-outline" style="font-size:0.8rem;">📋 Copy</button>
+                    <button onclick="exportToExcel()" class="btn btn-outline" style="font-size:0.8rem;">📥 Export</button>
+                </div>
+            </div>
+            
+            <div style="overflow-x:auto;">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">#</th>
+                            <th width="5%">Std</th>
+                            <th width="15%">Time</th>
+                            <th width="40%">Details</th>
+                            <th width="15%">Status</th>
+                            <th width="20%">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+                <div id="emptyMsg" style="text-align:center; padding:40px; color:#94a3b8; font-style:italic;">No classes scheduled for this date.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+            <h2>Database Settings</h2>
+            <button onclick="closeSettings()" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div style="background:#f0f9ff; padding:15px; border:1px solid #bae6fd; border-radius:8px; margin-bottom:20px;">
+            <h3 style="font-size:0.9rem; color:#0369a1; margin-bottom:10px; font-weight:700;">🏢 Branding & Identity</h3>
+            <div class="form-group">
+                <label>Company Name</label>
+                <input type="text" id="brandName" placeholder="I Education">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Logo URL or Local File</label>
+                    <input type="text" id="brandLogo" placeholder="URL or local file (e.g. logo.png)">
+                </div>
+                <div class="form-group">
+                    <label>Favicon URL (.ico or .png)</label>
+                    <input type="text" id="brandFavicon" placeholder="https://example.com/favicon.png">
+                </div>
+            </div>
+        </div>
+
+        <div style="background:#f0f9ff; padding:15px; border:1px solid #bae6fd; border-radius:8px; margin-bottom:20px;">
+            <h3 style="font-size:0.9rem; color:#0369a1; margin-bottom:10px; font-weight:700;">💾 Backup & Restore</h3>
+            <div style="display:flex; gap:10px; flex-direction: column;">
+                <button onclick="backupData()" class="btn btn-primary" style="background:#0ea5e9; width:100%; justify-content:center;">📥 Download Full Backup</button>
+                <div style="display:flex; gap:5px; align-items:center;">
+                    <input type="file" id="restoreFile" style="padding:5px; font-size:0.8rem;" accept=".json">
+                    <button onclick="restoreData()" class="btn btn-warning" style="font-size:0.8rem;">📤 Restore</button>
+                </div>
+            </div>
+        </div>
+        <hr style="border:none; border-top:1px solid #e2e8f0; margin: 20px 0;">
+
+        <label>Add Teacher</label>
+        <div class="input-group">
+            <input id="newTeacher" placeholder="Name">
+            <button onclick="addItem('teachers', 'newTeacher')" class="btn btn-primary">+</button>
+        </div>
+        <div class="tag-box" id="list-teachers"></div>
+
+        <label>Add Subject</label>
+        <div class="input-group">
+            <input id="newSubject" placeholder="Subject">
+            <button onclick="addItem('subjects', 'newSubject')" class="btn btn-primary">+</button>
+        </div>
+        <div class="tag-box" id="list-subjects"></div>
+
+        <label>Add Course</label>
+        <div class="input-group">
+            <input id="newCourse" placeholder="Course">
+            <button onclick="addItem('courses', 'newCourse')" class="btn btn-primary">+</button>
+        </div>
+        <div class="tag-box" id="list-courses"></div>
+
+        <label>Add Location</label>
+        <div class="input-group">
+            <input id="newLocation" placeholder="Location">
+            <button onclick="addItem('locations', 'newLocation')" class="btn btn-primary">+</button>
+        </div>
+        <div class="tag-box" id="list-locations"></div>
+
+        <button onclick="closeSettings()" class="btn btn-primary" style="width:100%; margin-top:20px;">Save Changes</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="summaryModal">
+    <div class="modal" style="width: 90%; max-width: 1000px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+            <h2>📊 Teacher & Class Summary</h2>
+            <button onclick="closeSummaryModal()" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>From</label>
+                <input type="date" id="sumStart">
+            </div>
+            <div class="form-group">
+                <label>To</label>
+                <input type="date" id="sumEnd">
+            </div>
+        </div>
+        
+        <div class="form-row" style="margin-top:10px; margin-bottom:20px; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0;">
+             <div class="form-group">
+                <label>Filter By Teacher (Optional)</label>
+                <select id="sumTeacherFilter">
+                    <option value="">-- All Teachers --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Filter By Course (Optional)</label>
+                <select id="sumCourseFilter">
+                    <option value="">-- All Courses --</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom: 20px;">
+            <button onclick="generateRangeSummary()" class="btn btn-primary" style="flex:1;">Generate Report</button>
+            <button id="btnSummaryPrint" onclick="printSummaryPDF()" class="btn btn-outline" style="display:none; color:var(--primary); border-color:var(--primary);">🖨️ Download PDF</button>
+        </div>
+
+        <div id="summaryResult"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="printModal">
+    <div class="modal modal-large">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #eee; padding-bottom:10px;">
+            <h2 style="margin:0; border:none;">🖨️ Print Preview</h2>
+            <button onclick="closePrintPreview()" style="border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div style="background:#fff; border:1px solid #ddd; padding:20px; max-height:60vh; overflow-y:auto;" id="printPreviewContent">
+            </div>
+
+        <div style="margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+            <button onclick="closePrintPreview()" class="btn btn-outline">Cancel</button>
+            <button onclick="triggerActualPrint()" class="btn btn-primary">🖨️ Print Now / Save PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const AUTH_USER = "admin";
+    const AUTH_PASS = "2509";
+
+    function checkAuth() {
+        const isLoggedIn = sessionStorage.getItem('iEdu_LoggedIn');
+        const overlay = document.getElementById('loginOverlay');
+        if (isLoggedIn === 'true') {
+            overlay.style.display = 'none';
+        } else {
+            overlay.style.display = 'flex';
+        }
+    }
+
+    function attemptLogin() {
+        const u = document.getElementById('loginUser').value;
+        const p = document.getElementById('loginPass').value;
+        const err = document.getElementById('loginError');
+        if (u === AUTH_USER && p === AUTH_PASS) {
+            sessionStorage.setItem('iEdu_LoggedIn', 'true');
+            document.getElementById('loginOverlay').style.display = 'none';
+            err.style.display = 'none';
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+        } else {
+            err.style.display = 'block';
+        }
+    }
+
+    function logout() { sessionStorage.removeItem('iEdu_LoggedIn'); window.location.reload(); }
+    function handleLoginKey(e) { if(e.key === 'Enter') attemptLogin(); }
+
+    checkAuth();
+
+    let bookings = JSON.parse(localStorage.getItem('iEdu_Bookings_v7')) || [];
+    let db = JSON.parse(localStorage.getItem('iEdu_DB')) || {
+        teachers: ["MD Ujjol Hossen", "Teacher 2", "Teacher 3"],
+        subjects: ["Physics", "Chemistry", "Math", "English"],
+        courses: ["HSC 2025", "HSC 2026", "Admission"],
+        locations: ["Farmgate", "Shantinagar", "Online"],
+        brand: { name: "I Education", logo: "", favicon: "" }
+    };
+    if(!db.brand) db.brand = { name: "I Education", logo: "", favicon: "" };
+
+    let chartInstance = null;
+    let editingId = null;
+    let heartbeatInterval = null; 
+    let multiDates = [];
+    
+    const studioColors = ['#3b82f6', '#8b5cf6', '#ec4899', '#f97316', '#14b8a6', '#6366f1'];
+    const classColors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#06b6d4', '#6366f1'];
+
+    applyBranding();
+    initDropdowns();
+    setToday();
+    
+    setInterval(updateClock, 1000);
+    setInterval(updateNextClass, 1000);
+    setInterval(autoUpdateStatus, 2000); 
+
+    function applyBranding() {
+        const b = db.brand;
+        document.getElementById('pageTitle').innerText = b.name;
+        document.getElementById('navText').innerText = b.name;
+        document.getElementById('loginBrandDisplay').innerText =  b.name;
+        document.getElementById('brandName').value = b.name;
+        document.getElementById('brandLogo').value = b.logo;
+        document.getElementById('brandFavicon').value = b.favicon;
+        
+        if(b.logo) {
+            document.getElementById('navLogo').src = b.logo;
+            document.getElementById('navLogo').style.display = 'block';
+        } else {
+            document.getElementById('navLogo').style.display = 'none';
+        }
+
+        if(b.favicon) {
+            document.getElementById('favicon').href = b.favicon;
+        }
+    }
+
+    function updateClock() { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString(); }
+    function setToday() { document.getElementById('date').value = new Date().toISOString().split('T')[0]; updateView(); }
+    
+    function changeDate(days) {
+        const dateInput = document.getElementById('date');
+        const currentDate = new Date(dateInput.value);
+        currentDate.setDate(currentDate.getDate() + days);
+        dateInput.value = currentDate.toISOString().split('T')[0];
+        updateView();
+    }
+
+    function getStudioName(id) {
+        if (id == '2') return 'Home';
+        if (id == '6') return 'Podcast Studio';
+        return `Studio ${id}`;
+    }
+
+    function updateView() {
+        const date = document.getElementById('date').value;
+        document.getElementById('viewDateLabel').innerText = new Date(date).toDateString();
+        const dayData = bookings.filter(b => b.date === date);
+        renderStats(dayData);
+        renderTable(dayData);
+        renderChart(dayData);
+        updateNextClass();
+    }
+
+    function autoSelectSubject() {
+        const selectedTeacher = document.getElementById('teacher').value;
+        if (!selectedTeacher) return;
+        const history = [...bookings].reverse();
+        const lastClass = history.find(b => b.teacher === selectedTeacher);
+        if (lastClass && lastClass.subject) {
+            document.getElementById('subject').value = lastClass.subject;
+        }
+    }
+
+    function calculateStatus(dateStr, startStr, endStr) {
+        const now = new Date();
+        const [sy, sm, sd] = dateStr.split('-').map(Number);
+        const [sh, smin] = startStr.split(':').map(Number);
+        const [eh, emin] = endStr.split(':').map(Number);
+
+        const start = new Date(sy, sm - 1, sd, sh, smin);
+        const end = new Date(sy, sm - 1, sd, eh, emin);
+
+        if (now < start) return 'Pending';
+        if (now >= start && now < end) return 'Ongoing';
+        return 'Done';
+    }
+
+    function autoUpdateStatus() {
+        let changed = false;
+        bookings.forEach(b => {
+            if (b.status !== 'Cancelled') {
+                const newStatus = calculateStatus(b.date, b.startTime, b.endTime);
+                if (b.status !== newStatus) {
+                    b.status = newStatus;
+                    changed = true;
+                }
+            }
+        });
+        if (changed) {
+            save();
+            updateView();
+        }
+    }
+
+    function updateNextClass() {
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        let upcoming = bookings.filter(b => {
+            if(b.date !== todayStr) return false;
+            if(b.status === 'Cancelled' || b.status === 'Done') return false;
+            const [h, m] = b.startTime.split(':');
+            const d = new Date(); d.setHours(h, m, 0, 0);
+            return d > now;
+        });
+        upcoming.sort((a,b) => a.startTime.localeCompare(b.startTime));
+        const panel = document.getElementById('nextCardPanel');
+
+        if(upcoming.length > 0) {
+            const next = upcoming[0];
+            const [h, m] = next.startTime.split(':');
+            const nextTime = new Date(); nextTime.setHours(h, m, 0, 0);
+            
+            const diff = nextTime - now;
+            const hours = Math.floor(diff/(1000*60*60));
+            const mins = Math.floor((diff%(1000*60*60))/(1000*60));
+            const secs = Math.floor((diff%(1000*60))/1000);
+            let timerText = `${mins}m ${secs}s`;
+            if(hours > 0) timerText = `${hours}h ${mins}m`;
+
+            const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+            let batch = [];
+
+            if (nextTime <= oneHourLater) {
+                batch = upcoming.filter(b => {
+                    const [bh, bm] = b.startTime.split(':');
+                    const bTime = new Date(); bTime.setHours(bh, bm, 0, 0);
+                    return bTime <= oneHourLater;
+                });
+            } else {
+                batch = [next];
+            }
+
+            let infoHtml = '';
+            if(batch.length === 1) {
+                const item = batch[0];
+                infoHtml = `
+                    <div class="hero-info">
+                        <span class="hero-name">${item.teacher}</span>
+                        <span class="hero-meta">(${item.subject} • ${getStudioName(item.studioNumber)})</span>
+                    </div>`;
+            } else {
+                infoHtml = '<div style="display:flex; flex-direction:column; gap:4px; max-height:80px; overflow-y:auto; padding-right:5px;">';
+                batch.forEach(item => {
+                    infoHtml += `
+                        <div style="line-height:1.1; border-left:2px solid rgba(255,255,255,0.4); padding-left:6px;">
+                            <span style="font-weight:700; font-size:0.9rem;">${item.teacher}</span>
+                            <span style="font-size:0.8rem; opacity:0.9;">(${formatTime(item.startTime)} • ${item.subject})</span>
+                        </div>`;
+                });
+                infoHtml += '</div>';
+            }
+
+            panel.innerHTML = `
+                <div class="hero-left">
+                    <span class="hero-tag">Up Next ${batch.length > 1 ? `(${batch.length})` : ''}</span>
+                    ${infoHtml}
+                </div>
+                <div class="hero-timer">-${timerText}</div>`;
+        } else {
+            panel.innerHTML = `
+                <div class="hero-left">
+                      <span class="hero-tag" style="background:rgba(255,255,255,0.1)">Done</span>
+                      <div class="hero-info"><span class="hero-name">No classes scheduled.</span></div>
+                </div>
+                <div class="hero-timer">--:--</div>`;
+        }
+    }
+
+    function renderStats(data) {
+        document.getElementById('stat-total').innerText = data.length;
+        document.getElementById('stat-done').innerText = data.filter(b => b.status === 'Done').length;
+        document.getElementById('stat-late').innerText = data.filter(b => b.lateMinutes > 0).length;
+        document.getElementById('stat-ongoing').innerText = data.filter(b => b.status === 'Ongoing').length;
+        document.getElementById('stat-cancel').innerText = data.filter(b => b.status === 'Cancelled').length;
+        document.getElementById('stat-live').innerText = data.filter(b => b.classType === 'Live' && b.status !== 'Cancelled').length; // Added Live Count
+        document.getElementById('stat-pending').innerText = data.filter(b => b.status === 'Pending').length;
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('scheduleBody');
+        tbody.innerHTML = '';
+        data.sort((a,b) => a.startTime.localeCompare(b.startTime));
+        if(data.length === 0) { document.getElementById('emptyMsg').style.display = 'block'; return; }
+        document.getElementById('emptyMsg').style.display = 'none';
+
+        data.forEach((b, index) => {
+            const tr = document.createElement('tr');
+            if(b.status === 'Done') tr.className = 'row-done';
+            if(b.status === 'Cancelled') tr.className = 'row-cancelled';
+            
+            const courses = Array.isArray(b.courses) ? b.courses.join(', ') : b.course;
+            const color = studioColors[b.studioNumber-1];
+            const locVal = Array.isArray(b.location) ? b.location.join(', ') : b.location;
+            const location = locVal ? `📍 ${locVal}` : '';
+            
+            const topicSafe = b.topic ? b.topic.replace(/"/g, '&quot;') : '';
+            const lateLabel = (b.lateMinutes > 0) ? `<div style="color:var(--late); font-weight:700; font-size:0.75rem;">⏱ Late: ${b.lateMinutes} min</div>` : '';
+            const topicDisplay = b.topic ? `<div style="font-size:0.75rem; color:#6366f1; font-style:italic;">"${topicSafe}"</div>` : '';
+            
+            const paymentBadge = b.paymentType ? `<span class="badge badge-paid">${b.paymentType}</span>` : '';
+
+            tr.innerHTML = `
+                <td><b>${index + 1}</b></td>
+                <td>
+                    <span class="studio-bar" style="background:${color}"></span>
+                    <b>${getStudioName(b.studioNumber).replace('Studio ', '#').replace('Podcast Studio', 'Pod').replace('Home', 'Home')}</b>
+                </td>
+                <td>
+                    <b>${formatTime(b.startTime)}</b><br>
+                    <span style="font-size:0.8rem; color:#64748b;">${formatTime(b.endTime)}</span>
+                </td>
+                <td>
+                    <div style="font-weight:700; color:#1e293b;">${b.teacher}</div>
+                    <div style="font-size:0.85rem; color:#475569;">${b.subject}</div>
+                    ${topicDisplay}
+                    ${lateLabel}
+                    <div style="font-size:0.7rem; color:#94a3b8; margin-bottom:2px; line-height:1.2; margin-top:2px;">${courses}</div>
+                    <div style="font-size:0.7rem; color:#0369a1; font-weight:600; margin-bottom:4px; line-height:1.2;">${location}</div>
+                    <div>
+                        <span class="badge ${b.classType === 'Live' ? 'badge-live' : 'badge-rec'}">${b.classType}</span>
+                        ${paymentBadge}
+                    </div>
+                </td>
+                <td>
+                    <select onchange="updateStatus(${b.id}, this.value)" class="status-select status-${b.status.toLowerCase()}">
+                        <option value="Pending" ${b.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                        <option value="Ongoing" ${b.status === 'Ongoing' ? 'selected' : ''}>Ongoing</option>
+                        <option value="Done" ${b.status === 'Done' ? 'selected' : ''}>Done</option>
+                        <option value="Cancelled" ${b.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                    </select>
+                </td>
+                <td>
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button class="btn btn-outline" style="padding:4px 8px; font-size:0.8rem;" onclick="editSlot(${b.id})">Edit</button>
+                        <button class="btn btn-outline" style="padding:4px 8px; font-size:0.8rem;" onclick="copySlot(${b.id})">Copy</button>
+                        <button class="btn btn-warning" style="padding:4px 8px; font-size:0.8rem;" onclick="markLate(${b.id})" title="Mark as Late">⏱</button>
+                        <button class="btn btn-danger" style="padding:4px 8px; font-size:0.8rem;" onclick="deleteSlot(${b.id})">Del</button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderChart(data) {
+        const ctx = document.getElementById('scheduleChart').getContext('2d');
+        if(chartInstance) {
+            chartInstance.destroy();
+            if(heartbeatInterval) clearInterval(heartbeatInterval);
+        }
+
+        let minHour = 7;  
+        let maxHour = 23; 
+
+        if (data.length > 0) {
+            const startTimes = data.map(b => timeToFloat(b.startTime));
+            const endTimes = data.map(b => timeToFloat(b.endTime));
+            
+            minHour = Math.floor(Math.min(...startTimes)) - 1;
+            maxHour = Math.ceil(Math.max(...endTimes)) + 1;
+
+            if (minHour < 0) minHour = 0;
+            if (maxHour > 24) maxHour = 24;
+            
+            if (maxHour - minHour < 4) {
+                maxHour = minHour + 4;
+            }
+        }
+
+        const dataPoints = data.map((b, idx) => ({
+            x: [timeToFloat(b.startTime), timeToFloat(b.endTime)],
+            y: getStudioName(b.studioNumber), 
+            raw: b,
+            colorIndex: idx 
+        }));
+
+        const backgroundColors = dataPoints.map(dp => {
+            const st = dp.raw.status;
+            if(st === 'Done') return '#10b981';
+            if(st === 'Cancelled') return '#e2e8f0';
+            if(st === 'Ongoing') return '#f59e0b';
+            return classColors[dp.colorIndex % classColors.length]; 
+        });
+
+        const currentTimePlugin = {
+            id: 'currentTimeLine',
+            afterDatasetsDraw(chart, args, options) {
+                const { ctx, chartArea: { top, bottom, left, right }, scales: { x, y } } = chart;
+                
+                const now = new Date();
+                const currentHour = now.getHours() + now.getMinutes() / 60;
+
+                if (currentHour >= x.min && currentHour <= x.max) {
+                    const xPos = x.getPixelForValue(currentHour);
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ef4444'; 
+                    ctx.setLineDash([5, 5]); 
+                    ctx.moveTo(xPos, top);
+                    ctx.lineTo(xPos, bottom);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, top);
+                    ctx.lineTo(xPos - 6, top - 8);
+                    ctx.lineTo(xPos + 6, top - 8);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.textAlign = 'center';
+                    ctx.font = 'bold 10px "Hind Siliguri"';
+                    ctx.fillText('NOW', xPos, top - 12);
+                    ctx.restore();
+                }
+            }
+        };
+
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ["Studio 1", "Studio 3", "Studio 4", "Studio 5", "Home", "Podcast Studio"], 
+                datasets: [{
+                    data: dataPoints,
+                    backgroundColor: backgroundColors,
+                    borderRadius: 4, barPercentage: 0.6
+                }]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                scales: { 
+                    x: { 
+                        min: minHour, 
+                        max: maxHour, 
+                        ticks: { stepSize: 1, callback: v => formatTime(Math.floor(v) + ":00") } 
+                    } 
+                },
+                plugins: { legend: { display:false }, tooltip: { callbacks: { title: () => '', label: ctx => `${ctx.raw.raw.teacher}: ${formatTime(ctx.raw.raw.startTime)} - ${formatTime(ctx.raw.raw.endTime)}` } } }
+            },
+            plugins: [currentTimePlugin] 
+        });
+
+        const ongoingIndices = [];
+        dataPoints.forEach((dp, i) => {
+            if(dp.raw.status === 'Ongoing') ongoingIndices.push(i);
+        });
+
+        if(ongoingIndices.length > 0) {
+            let alpha = 1;
+            let direction = -0.05;
+
+            heartbeatInterval = setInterval(() => {
+                alpha += direction;
+                if (alpha <= 0.4 || alpha >= 1.0) direction *= -1;
+                
+                const activeColor = `rgba(245, 158, 11, ${alpha})`; 
+                
+                ongoingIndices.forEach(idx => {
+                    chartInstance.data.datasets[0].backgroundColor[idx] = activeColor;
+                });
+                
+                chartInstance.update('none'); 
+            }, 50);
+        } else {
+             heartbeatInterval = setInterval(() => {
+                 chartInstance.update('none'); 
+             }, 60000); 
+        }
+    }
+
+    function filterDropdown(id, query) {
+        const select = document.getElementById(id);
+        const options = select.options;
+        query = query.toLowerCase();
+        for (let i = 1; i < options.length; i++) {
+            const text = options[i].text.toLowerCase();
+            options[i].style.display = text.includes(query) ? "" : "none";
+        }
+    }
+
+    function filterGrid(containerId, query) {
+        const grid = document.getElementById(containerId);
+        const labels = grid.getElementsByTagName('label');
+        query = query.toLowerCase();
+        for (let label of labels) {
+            const text = label.innerText.toLowerCase();
+            label.style.display = text.includes(query) ? "flex" : "none";
+        }
+    }
+
+    // --- MULTI DATE LOGIC ---
+    function toggleMultiDate() {
+        const section = document.getElementById('multiDateSection');
+        const btn = document.getElementById('btnMultiDateToggle');
+        if (section.style.display === 'none') {
+            section.style.display = 'block';
+            btn.innerText = "✖ Cancel Multiple Dates";
+            btn.style.color = "#ef4444";
+            btn.style.borderColor = "#fca5a5";
+        } else {
+            section.style.display = 'none';
+            btn.innerText = "📅 Select Multiple Dates";
+            btn.style.color = "#0284c7";
+            btn.style.borderColor = "#e2e8f0";
+            multiDates = [];
+            renderMultiDates();
+        }
+    }
+
+    function addExtraDate() {
+        const val = document.getElementById('extraDate').value;
+        if (val && !multiDates.includes(val)) {
+            multiDates.push(val);
+            renderMultiDates();
+            document.getElementById('extraDate').value = '';
+        }
+    }
+
+    function removeExtraDate(val) {
+        multiDates = multiDates.filter(d => d !== val);
+        renderMultiDates();
+    }
+
+    function renderMultiDates() {
+        const container = document.getElementById('extraDateList');
+        container.innerHTML = '';
+        multiDates.sort();
+        multiDates.forEach(d => {
+            container.innerHTML += `<div class="tag">${d} <span onclick="removeExtraDate('${d}')" style="cursor:pointer;color:red;margin-left:5px;">&times;</span></div>`;
+        });
+    }
+
+    // --- AUTO ASSIGN LOGIC ---
+    function autoAssignStudio() {
+        const startTime = document.getElementById('startTime').value;
+        const endTime = document.getElementById('endTime').value;
+        const mainDate = document.getElementById('date').value;
+
+        if (!startTime || !endTime || !mainDate) {
+            alert("Please select Date, Start Time, and End Time first.");
+            return;
+        }
+
+        const allDatesToCheck = [mainDate, ...multiDates];
+        const priorityOrder = ['1', '3', '4', '5', '2', '6']; 
+        let assignedStudio = null;
+
+        for (let studioId of priorityOrder) {
+            let conflictFound = false;
+            for (let checkDate of allDatesToCheck) {
+                const tempSlot = {
+                    date: checkDate,
+                    startTime: startTime,
+                    endTime: endTime,
+                    studioNumber: studioId
+                };
+                if (checkConflict(tempSlot, editingId)) {
+                    conflictFound = true;
+                    break; 
+                }
+            }
+
+            if (!conflictFound) {
+                assignedStudio = studioId;
+                break; 
+            }
+        }
+
+        if (assignedStudio) {
+            document.getElementById('studioNumber').value = assignedStudio;
+            const btn = document.querySelector('button[onclick="autoAssignStudio()"]');
+            const originalText = btn.innerText;
+            btn.innerText = "✅ Assigned!";
+            setTimeout(() => btn.innerText = originalText, 2000);
+        } else {
+            alert("⚠️ No studio is available for the selected time across all selected dates.");
+        }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const keptDate = document.getElementById('date').value;
+        const courses = Array.from(document.querySelectorAll('input[name="course_select"]:checked')).map(cb => cb.value);
+        const locations = Array.from(document.querySelectorAll('input[name="location_select"]:checked')).map(cb => cb.value);
+
+        const baseData = {
+            teacher: document.getElementById('teacher').value,
+            subject: document.getElementById('subject').value,
+            topic: document.getElementById('topic').value.trim(),
+            courses: courses,
+            classType: document.getElementById('classType').value,
+            paymentType: document.getElementById('paymentType').value,
+            lateMinutes: parseInt(document.getElementById('lateMinutes').value) || 0,
+            startTime: document.getElementById('startTime').value,
+            endTime: document.getElementById('endTime').value,
+            studioNumber: document.getElementById('studioNumber').value,
+            location: locations
+        };
+
+        if(baseData.startTime >= baseData.endTime) { showError("Start Time must be before End Time"); return; }
+        
+        const datesToBook = [keptDate, ...multiDates];
+        let conflictList = [];
+
+        datesToBook.forEach(d => {
+            const slot = { ...baseData, date: d, id: editingId || 0, status: calculateStatus(d, baseData.startTime, baseData.endTime) }; 
+            if (slot.status !== 'Cancelled' && checkConflict(slot, editingId)) {
+                conflictList.push(d);
+            }
+        });
+
+        if (conflictList.length > 0) {
+            showError(`Conflict detected on dates: ${conflictList.join(', ')} for ${getStudioName(baseData.studioNumber)}`);
+            return;
+        }
+
+        datesToBook.forEach(d => {
+            const status = calculateStatus(d, baseData.startTime, baseData.endTime);
+            if (editingId && d === keptDate) {
+                 const index = bookings.findIndex(b => b.id === editingId);
+                 if(index !== -1) bookings[index] = { ...baseData, id: editingId, date: d, status: status };
+            } else {
+                 bookings.push({ ...baseData, id: Date.now() + Math.random(), date: d, status: status });
+            }
+        });
+
+        if(editingId && datesToBook.length === 1) alert("Class updated successfully!");
+        else alert(`Successfully booked ${datesToBook.length} class(es)!`);
+
+        cancelEdit();
+        document.getElementById('date').value = keptDate; 
+        save(); updateView();
+    });
+
+    function checkConflict(newSlot, excludeId = null) {
+        return bookings.some(b => {
+            if(excludeId && b.id === excludeId) return false;
+            if(b.status === 'Cancelled') return false; 
+            if(b.date !== newSlot.date) return false;
+            if(b.studioNumber !== newSlot.studioNumber) return false;
+            return (newSlot.startTime < b.endTime) && (newSlot.endTime > b.startTime);
+        });
+    }
+
+    window.updateStatus = (id, newStatus) => {
+        const idx = bookings.findIndex(b => b.id === id);
+        if(idx !== -1) { 
+            bookings[idx].status = newStatus; 
+            save(); updateView(); 
+        }
+    };
+
+    window.markLate = (id) => {
+        const idx = bookings.findIndex(b => b.id === id);
+        if (idx !== -1) {
+            const currentLate = bookings[idx].lateMinutes || 0;
+            const input = prompt("Enter minutes late:", currentLate);
+            if (input !== null) {
+                const mins = parseInt(input);
+                if (!isNaN(mins) && mins >= 0) {
+                    bookings[idx].lateMinutes = mins;
+                    save();
+                    updateView();
+                } else {
+                    alert("Please enter a valid number.");
+                }
+            }
+        }
+    };
+
+    window.editSlot = (id) => {
+        const slot = bookings.find(b => b.id === id);
+        if(slot) {
+            editingId = id;
+            document.getElementById('date').value = slot.date;
+            document.getElementById('teacher').value = slot.teacher;
+            document.getElementById('subject').value = slot.subject;
+            document.getElementById('topic').value = slot.topic || ''; 
+            document.getElementById('classType').value = slot.classType;
+            document.getElementById('paymentType').value = slot.paymentType;
+            document.getElementById('lateMinutes').value = slot.lateMinutes || 0;
+            document.getElementById('startTime').value = slot.startTime;
+            document.getElementById('endTime').value = slot.endTime;
+            document.getElementById('studioNumber').value = slot.studioNumber;
+            
+            document.querySelectorAll('input[name="course_select"]').forEach(cb => cb.checked = slot.courses.includes(cb.value));
+            const locs = Array.isArray(slot.location) ? slot.location : [slot.location];
+            document.querySelectorAll('input[name="location_select"]').forEach(cb => cb.checked = locs.includes(cb.value));
+            
+            if(document.getElementById('multiDateSection').style.display !== 'none') toggleMultiDate();
+
+            const submitBtn = document.getElementById('btnSubmit');
+            submitBtn.innerText = "Update Class";
+            submitBtn.className = "btn btn-warning";
+            document.getElementById('btnCancelEdit').style.display = 'block';
+            document.querySelector('.card').scrollIntoView({behavior: 'smooth'});
+        }
+    }
+
+    window.cancelEdit = () => {
+        editingId = null;
+        const submitBtn = document.getElementById('btnSubmit');
+        submitBtn.innerText = "Confirm & Book";
+        submitBtn.className = "btn btn-primary";
+        document.getElementById('btnCancelEdit').style.display = 'none';
+        document.getElementById('bookingForm').reset();
+        
+        if(document.getElementById('multiDateSection').style.display !== 'none') toggleMultiDate();
+        
+        document.getElementById('subjectSearch').value = '';
+        document.getElementById('courseSearch').value = '';
+        document.getElementById('locationSearch').value = '';
+        filterDropdown('subject', '');
+        filterGrid('courseList', '');
+        filterGrid('locationList', '');
+
+        document.querySelectorAll('input[name="course_select"]').forEach(cb => cb.checked = false);
+        document.querySelectorAll('input[name="location_select"]').forEach(cb => cb.checked = false);
+        setToday();
+        showError("");
+    }
+
+    function save() { localStorage.setItem('iEdu_Bookings_v7', JSON.stringify(bookings)); }
+    function formatTime(t) {
+        if(!t) return "";
+        let [h, m] = t.split(':');
+        h = parseInt(h);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return `${h}:${m} ${ampm}`;
+    }
+    function timeToFloat(t) { const [h, m] = t.split(':'); return parseInt(h) + parseInt(m)/60; }
+    function showError(msg) { const el = document.getElementById('errorAlert'); el.style.display = msg ? 'block' : 'none'; el.innerText = msg; }
+    
+    function escapeStr(str) {
+        if (!str) return '';
+        return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    function formatDuration(decimal) {
+        let h = Math.floor(decimal);
+        let m = Math.round((decimal - h) * 60);
+        if(m === 60) { h++; m = 0; }
+        return `${h}h ${m}m`;
+    }
+
+    function formatExport(data) {
+        return data.map(b => {
+            const locVal = Array.isArray(b.location) ? b.location.join(', ') : b.location;
+            return {
+                Date: b.date, Location: locVal || '', Status: b.status, Late_Min: b.lateMinutes || 0, Studio: getStudioName(b.studioNumber),
+                Start: formatTime(b.startTime), End: formatTime(b.endTime),
+                Teacher: b.teacher, Subject: b.subject, Topic: b.topic || '', 
+                Courses: b.courses.join(', '), Type: b.classType, Payment: b.paymentType
+            };
+        });
+    }
+
+    window.openPrintPreview = () => {
+        const d = document.getElementById('date').value;
+        const dayData = bookings.filter(b => b.date === d && b.status !== 'Cancelled');
+        dayData.sort((a,b) => a.startTime.localeCompare(b.startTime));
+        const container = document.getElementById('printPreviewContent');
+        if(dayData.length === 0) { 
+            container.innerHTML = '<div style="text-align:center; padding:30px;">No classes to print for this date.</div>';
+            document.getElementById('printModal').style.display = 'flex';
+            return; 
+        }
+        const dateStr = new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        let html = `<div style="font-family: 'Hind Siliguri', sans-serif;"><div style="text-align:center; margin-bottom:10px; border-bottom:3px solid #2563eb; padding-bottom:10px;"><h1 style="color:#2563eb; font-size:22px; margin:0 0 5px 0; font-weight:800;">Class Schedule</h1><h3 style="color:#475569; font-size:14px; margin:0; font-weight:600;">${dateStr}</h3></div><table style="width:100%; border-collapse:collapse; font-size:12px; border:1px solid #e2e8f0;"><thead><tr style="background-color:#2563eb; color:white;"><th style="padding:6px; border:1px solid #e2e8f0; text-align:left; width:15%;">Time & Studio</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:left; width:65%;">Class Details</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:center; width:20%;">Type & Pay</th></tr></thead><tbody>`;
+        
+        dayData.forEach(b => {
+            const locVal = Array.isArray(b.location) ? b.location.join(', ') : b.location;
+            const topicTxt = b.topic ? `<div style="color:#64748b; font-style:italic; margin-top:2px;">"${b.topic}"</div>` : '';
+            const lateTxt = (b.lateMinutes > 0) ? `<div style="color:#7c3aed; font-weight:bold; font-size:11px;">⏱ Late by ${b.lateMinutes} min</div>` : '';
+            const courses = Array.isArray(b.courses) ? b.courses.join(', ') : b.course;
+            const courseBlock = `<div style="margin-top:4px; font-size:10px; color:#4f46e5; background:#e0e7ff; display:inline-block; padding:2px 6px; border-radius:4px; font-weight:600;">🎓 ${courses}</div>`;
+            const locationBlock = locVal ? `<div style="margin-top:2px; font-size:10px; color:#0369a1; background:#e0f2fe; display:inline-block; padding:2px 6px; border-radius:4px; font-weight:600;">📍 ${locVal}</div>` : '';
+
+            html += `<tr style="border-bottom:1px solid #eee;">
+                <td style="padding:6px; border:1px solid #e2e8f0; vertical-align:top;">
+                    <div style="font-weight:800; font-size:14px; color:#1e293b;">${formatTime(b.startTime)}</div>
+                    <div style="color:#64748b; font-size:11px; margin-bottom:4px;">to ${formatTime(b.endTime)}</div>
+                    <div style="font-weight:700; color:#2563eb; font-size:12px;">${getStudioName(b.studioNumber)}</div>
+                </td>
+                <td style="padding:6px; border:1px solid #e2e8f0; vertical-align:top;">
+                    <div style="font-size:13px; font-weight:700; color:#1e293b;">${b.teacher}</div>
+                    <div style="font-size:12px; color:#475569; font-weight:500;">${b.subject}</div>
+                    ${topicTxt}
+                    ${lateTxt}
+                    ${courseBlock}
+                    <br>
+                    ${locationBlock}
+                </td>
+                <td style="padding:6px; border:1px solid #e2e8f0; text-align:center; vertical-align:middle;">
+                    <div style="font-weight:700; color:#334155;">${b.classType}</div>
+                    <div style="font-size:10px; color:#64748b; margin-top:2px;">${b.paymentType || ''}</div>
+                </td>
+            </tr>`;
+        });
+        html += `</tbody></table><div style="margin-top:10px; text-align:right; font-size:9px; color:#94a3b8;">Generated by ${db.brand.name} Class Management</div></div>`;
+        container.innerHTML = html;
+        document.getElementById('printModal').style.display = 'flex';
+    };
+
+    window.closePrintPreview = () => { document.getElementById('printModal').style.display = 'none'; };
+    window.triggerActualPrint = () => {
+        const content = document.getElementById('printPreviewContent').innerHTML;
+        const selectedDate = document.getElementById('date').value; 
+        const win = window.open('', '', 'height=700,width=900');
+        win.document.write('<html><head><title>Schedule_' + selectedDate + '</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>@page { size: auto; margin: 10mm; } body { margin: 0; font-family: "Hind Siliguri", sans-serif; }</style></head><body onload="window.print();window.close()">' + content + '</body></html>');
+        win.document.close();
+    };
+
+    window.exportToExcel = () => {
+        const ws = XLSX.utils.json_to_sheet(formatExport(bookings));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Full Data");
+        XLSX.writeFile(wb, `${db.brand.name}_Full_Export.xlsx`);
+    };
+
+    window.backupData = () => {
+        const data = { bookings: bookings, db: db };
+        const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${db.brand.name}_Backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+    };
+
+    window.restoreData = () => {
+        const input = document.getElementById('restoreFile');
+        if (!input.files.length) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if(data.bookings && data.db) {
+                    if(confirm("This will replace all current data with the backup. Are you sure?")) {
+                        localStorage.setItem('iEdu_Bookings_v7', JSON.stringify(data.bookings));
+                        localStorage.setItem('iEdu_DB', JSON.stringify(data.db));
+                        alert("Data restored successfully! The page will now reload.");
+                        window.location.reload();
+                    }
+                }
+            } catch(err) {
+                alert("Error reading file: " + err);
+            }
+        };
+        reader.readAsText(input.files[0]);
+    };
+
+    function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+    function closeSettings() { 
+        db.brand = {
+            name: document.getElementById('brandName').value.trim() || "I Education",
+            logo: document.getElementById('brandLogo').value.trim(),
+            favicon: document.getElementById('brandFavicon').value.trim()
+        };
+        localStorage.setItem('iEdu_DB', JSON.stringify(db));
+        applyBranding();
+        document.getElementById('settingsModal').style.display = 'none'; 
+        initDropdowns(); 
+    }
+
+    function initDropdowns() {
+        populate('teacher', db.teachers); 
+        populate('subject', db.subjects);
+        const cg = document.getElementById('courseList'); cg.innerHTML = '';
+        db.courses.forEach(c => cg.innerHTML += `<label class="course-option"><input type="checkbox" name="course_select" value="${c}"> ${c}</label>`);
+        const lg = document.getElementById('locationList'); lg.innerHTML = '';
+        db.locations.forEach(l => lg.innerHTML += `<label class="course-option"><input type="checkbox" name="location_select" value="${l}"> ${l}</label>`);
+        ['teachers', 'subjects', 'courses', 'locations'].forEach(cat => {
+            const box = document.getElementById(`list-${cat}`); box.innerHTML = '';
+            db[cat].forEach(i => {
+                box.innerHTML += `<div class="tag">
+                    ${i} 
+                    <span onclick="editItem('${cat}','${escapeStr(i)}')" style="cursor:pointer;margin-left:8px;font-size:0.8rem;" title="Edit">✏️</span>
+                    <span onclick="removeItem('${cat}','${escapeStr(i)}')" style="cursor:pointer;color:red;margin-left:5px;" title="Remove">&times;</span>
+                </div>`;
+            });
+        });
+    }
+    function populate(id, arr) { const s = document.getElementById(id); s.innerHTML = '<option value="">Select...</option>'; arr.forEach(i => s.innerHTML += `<option value="${i}">${i}</option>`); }
+    
+    window.addItem = (cat, inpId) => { const v = document.getElementById(inpId).value.trim(); if(v && !db[cat].includes(v)) { db[cat].push(v); localStorage.setItem('iEdu_DB', JSON.stringify(db)); document.getElementById(inpId).value = ''; initDropdowns(); } };
+    window.removeItem = (cat, val) => { db[cat] = db[cat].filter(x => x !== val); localStorage.setItem('iEdu_DB', JSON.stringify(db)); initDropdowns(); };
+    
+    window.editItem = (cat, oldVal) => {
+        const newVal = prompt(`Rename "${oldVal}" to:`, oldVal);
+        if (newVal && newVal.trim() !== "" && newVal !== oldVal) {
+            const idx = db[cat].indexOf(oldVal);
+            if (idx !== -1) {
+                db[cat][idx] = newVal;
+                localStorage.setItem('iEdu_DB', JSON.stringify(db));
+            }
+            let updated = false;
+            bookings.forEach(b => {
+                if (cat === 'teachers' && b.teacher === oldVal) { b.teacher = newVal; updated = true; }
+                if (cat === 'subjects' && b.subject === oldVal) { b.subject = newVal; updated = true; }
+                if (cat === 'courses') {
+                    if (Array.isArray(b.courses)) {
+                        const cIdx = b.courses.indexOf(oldVal);
+                        if (cIdx !== -1) { b.courses[cIdx] = newVal; updated = true; }
+                    } else if (b.course === oldVal) { 
+                        b.course = newVal; updated = true; 
+                    }
+                }
+                if (cat === 'locations') {
+                    if (Array.isArray(b.location)) {
+                        const lIdx = b.location.indexOf(oldVal);
+                        if (lIdx !== -1) { b.location[lIdx] = newVal; updated = true; }
+                    } else if (b.location === oldVal) {
+                        b.location = newVal; updated = true;
+                    }
+                }
+            });
+            if (updated) { save(); updateView(); }
+            initDropdowns();
+        }
+    };
+
+    window.deleteSlot = (id) => { if(confirm("Delete this class?")) { bookings = bookings.filter(b => b.id !== id); save(); updateView(); } };
+    
+    window.copySlot = (id) => {
+        const slot = bookings.find(b => b.id === id);
+        if(slot) {
+            const courses = Array.isArray(slot.courses) ? slot.courses.join(', ') : slot.course;
+            const dateStr = new Date(slot.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            const locVal = Array.isArray(slot.location) ? slot.location.join(', ') : slot.location;
+            const topicTxt = slot.topic ? `📖 Topic: ${slot.topic}\n` : '';
+            const lateMsg = (slot.lateMinutes > 0) ? `⏱ Late: ${slot.lateMinutes} min\n` : '';
+            const txt = `📅 Class Update: ${slot.teacher}\n\n🗓 Date: ${dateStr}\n📍 Location: ${locVal || "N/A"}\n📚 Subject: ${slot.subject}\n${topicTxt}${lateMsg}🎓 Course: ${courses}\n⏰ Time: ${formatTime(slot.startTime)} - ${formatTime(slot.endTime)}\n🎥 ${getStudioName(slot.studioNumber)}\n📝 Type: ${slot.classType}`;
+            navigator.clipboard.writeText(txt).then(() => { alert("Class details copied to clipboard!"); });
+        }
+    }
+
+    window.copyDaySchedule = () => {
+        const d = document.getElementById('date').value;
+        const dayData = bookings.filter(b => b.date === d && b.status !== 'Cancelled');
+        dayData.sort((a,b) => a.startTime.localeCompare(b.startTime));
+        if(dayData.length === 0) { alert("No classes to copy for this date."); return; }
+        const dateObj = new Date(d);
+        const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        let msg = `📅 *Schedule: ${dateStr}*\n\n`;
+        dayData.forEach((b, i) => {
+            const courses = Array.isArray(b.courses) ? b.courses.join(', ') : b.course;
+            const locVal = Array.isArray(b.location) ? b.location.join(', ') : b.location;
+            const loc = locVal ? `(📍 ${locVal})` : "";
+            const topicTxt = b.topic ? ` - "${b.topic}"` : '';
+            const lateTxt = (b.lateMinutes > 0) ? ` [⏱ Late: ${b.lateMinutes}m]` : '';
+            msg += `${i+1}. *${formatTime(b.startTime)} - ${formatTime(b.endTime)}*\n   👨‍🏫 ${b.teacher}\n   📚 ${b.subject}${topicTxt}${lateTxt} (${courses}) ${loc}\n   🎥 ${getStudioName(b.studioNumber)} (${b.classType})\n\n`;
+        });
+        navigator.clipboard.writeText(msg).then(() => { alert("Daily schedule copied to clipboard!"); });
+    };
+
+    function openSummaryModal() {
+        const d = document.getElementById('date').value;
+        document.getElementById('sumStart').value = d;
+        document.getElementById('sumEnd').value = d;
+        document.getElementById('summaryResult').innerHTML = '';
+        document.getElementById('btnSummaryPrint').style.display = 'none';
+        
+        const tf = document.getElementById('sumTeacherFilter');
+        tf.innerHTML = '<option value="">-- All Teachers --</option>';
+        db.teachers.forEach(t => tf.innerHTML += `<option value="${t}">${t}</option>`);
+
+        const cf = document.getElementById('sumCourseFilter');
+        cf.innerHTML = '<option value="">-- All Courses --</option>';
+        db.courses.forEach(c => cf.innerHTML += `<option value="${c}">${c}</option>`);
+
+        document.getElementById('summaryModal').style.display = 'flex';
+    }
+    function closeSummaryModal() { document.getElementById('summaryModal').style.display = 'none'; }
+
+    function generateRangeSummary() {
+        const start = document.getElementById('sumStart').value;
+        const end = document.getElementById('sumEnd').value;
+        const teacherFilter = document.getElementById('sumTeacherFilter').value;
+        const courseFilter = document.getElementById('sumCourseFilter').value;
+        
+        if(!start || !end) { alert("Please select both dates."); return; }
+        
+        let rangeData = bookings.filter(b => b.date >= start && b.date <= end);
+        
+        if (teacherFilter) {
+            rangeData = rangeData.filter(b => b.teacher === teacherFilter);
+        }
+        if (courseFilter) {
+            rangeData = rangeData.filter(b => {
+                if(Array.isArray(b.courses)) return b.courses.includes(courseFilter);
+                return b.course.includes(courseFilter);
+            });
+        }
+
+        if(rangeData.length === 0) { 
+            document.getElementById('summaryResult').innerHTML = `<div style="text-align:center; color:#64748b;">No classes found matching criteria.</div>`; 
+            document.getElementById('btnSummaryPrint').style.display = 'none';
+            return; 
+        }
+
+        let html = '';
+
+        if (teacherFilter || courseFilter) {
+            rangeData.sort((a,b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+
+            const total = rangeData.length;
+            const done = rangeData.filter(b => b.status === 'Done').length;
+            const late = rangeData.filter(b => b.lateMinutes > 0).length; 
+            const cancelled = rangeData.filter(b => b.status === 'Cancelled').length;
+            const lateTotalMins = rangeData.reduce((acc, b) => acc + (b.lateMinutes || 0), 0);
+            
+            let liveHrs = 0;
+            let recHrs = 0;
+
+            rangeData.forEach(b => {
+                if(b.status !== 'Cancelled') {
+                    const dur = timeToFloat(b.endTime) - timeToFloat(b.startTime);
+                    if(b.classType === 'Live') liveHrs += dur;
+                    else recHrs += dur;
+                }
+            });
+
+            const filterTitle = (teacherFilter ? teacherFilter : "All Teachers") + " & " + (courseFilter ? courseFilter : "All Courses");
+
+            html += `<div id="summaryReportContainer">
+                <div style="margin-bottom:15px; border-bottom:1px solid #ddd; padding-bottom:10px;">
+                    <div style="font-size:1.1rem; font-weight:800; color:var(--primary);">Detailed Report: ${filterTitle}</div>
+                    <div style="font-size:0.85rem; color:#64748b;">Range: ${start} to ${end}</div>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(7, 1fr); margin-bottom:15px;">
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem;">${total}</div><div class="stat-title">Classes</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem; color:#10b981;">${done}</div><div class="stat-title">Done</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem; color:#ef4444;">${cancelled}</div><div class="stat-title">Cancelled</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem; color:var(--late);">${late}</div><div class="stat-title">Late</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.2rem; color:var(--late);">${lateTotalMins}m</div><div class="stat-title">Late Mins</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem; color:#dc2626;">${formatDuration(liveHrs)}</div><div class="stat-title">Live Hrs</div></div>
+                    <div class="stat-box" style="padding:10px;"><div class="stat-num" style="font-size:1.5rem; color:#475569;">${formatDuration(recHrs)}</div><div class="stat-title">Rec Hrs</div></div>
+                </div>
+
+                <div style="overflow-x:auto;">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Dur.</th>
+                                <th>Late</th>
+                                ${!teacherFilter ? '<th>Teacher</th>' : ''}
+                                <th>Subject</th>
+                                ${!courseFilter ? '<th>Courses</th>' : ''}
+                                <th>Studio</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            rangeData.forEach(b => {
+                const courses = Array.isArray(b.courses) ? b.courses.join(', ') : b.course;
+                const dur = formatDuration(timeToFloat(b.endTime) - timeToFloat(b.startTime));
+                const typeStyle = b.classType === 'Live' ? 'color:#dc2626; font-weight:700;' : 'color:#475569;';
+
+                html += `<tr>
+                    <td>${b.date}</td>
+                    <td style="white-space:nowrap;">${formatTime(b.startTime)}-${formatTime(b.endTime)}</td>
+                    <td style="${typeStyle}">${b.classType}</td>
+                    <td>${dur}</td>
+                    <td style="color:var(--late); font-weight:bold;">${b.lateMinutes > 0 ? b.lateMinutes + 'm' : '-'}</td>
+                    ${!teacherFilter ? `<td>${b.teacher}</td>` : ''}
+                    <td>${b.subject}</td>
+                    ${!courseFilter ? `<td style="font-size:0.75rem;">${courses}</td>` : ''}
+                    <td>${getStudioName(b.studioNumber)}</td>
+                    <td style="font-weight:700; color:${b.status === 'Cancelled' ? 'red' : (b.status==='Done' ? 'green' : 'black')}">${b.status}</td>
+                </tr>`;
+            });
+            html += `</tbody></table></div></div>`;
+
+        } else {
+            const counts = {};
+            rangeData.forEach(b => {
+                if(!counts[b.teacher]) {
+                    counts[b.teacher] = { 
+                        total: 0, done: 0, cancelled: 0, lateCount: 0, lateMins: 0,
+                        liveCount: 0, recCount: 0, liveDur: 0, recDur: 0 
+                    };
+                }
+                counts[b.teacher].total++;
+                const dur = timeToFloat(b.endTime) - timeToFloat(b.startTime);
+                if(b.status === 'Done') { 
+                    counts[b.teacher].done++;
+                    if(b.classType === 'Live') {
+                        counts[b.teacher].liveCount++;
+                        counts[b.teacher].liveDur += dur;
+                    } else {
+                        counts[b.teacher].recCount++;
+                        counts[b.teacher].recDur += dur;
+                    }
+                }
+                if(b.status !== 'Cancelled' && b.lateMinutes > 0) {
+                      counts[b.teacher].lateCount++;
+                      counts[b.teacher].lateMins += (b.lateMinutes || 0);
+                }
+
+                if(b.status === 'Cancelled') counts[b.teacher].cancelled++;
+            });
+
+            const sorted = Object.entries(counts).sort((a, b) => b[1].total - a[1].total);
+            
+            html += `<div id="summaryReportContainer">
+                <div style="font-weight:700; margin-bottom:10px;">General Overview: ${start} to ${end}</div>
+                <div style="overflow-x:auto;">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Teacher</th>
+                                <th>Total</th>
+                                <th>Taken</th>
+                                <th>Late (Qty/Min)</th>
+                                <th>Live (Hrs)</th>
+                                <th>Rec (Hrs)</th>
+                                <th>Cancelled</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            sorted.forEach(([t, c]) => { 
+                html += `<tr>
+                    <td style="text-align:left; font-weight:600;">${t}</td>
+                    <td>${c.total}</td>
+                    <td style="color:var(--success); font-weight:600;">${c.done}</td>
+                    <td style="color:var(--late); font-weight:bold;">${c.lateCount} / ${c.lateMins}m</td>
+                    <td>${formatDuration(c.liveDur)}</td>
+                    <td>${formatDuration(c.recDur)}</td>
+                    <td style="color:var(--danger); font-weight:600;">${c.cancelled}</td>
+                </tr>`; 
+            });
+            html += `</tbody></table></div></div>`;
+        }
+        
+        document.getElementById('summaryResult').innerHTML = html;
+        document.getElementById('btnSummaryPrint').style.display = 'inline-flex';
+    }
+
+    function printSummaryPDF() {
+        const content = document.getElementById('summaryReportContainer').innerHTML;
+        const start = document.getElementById('sumStart').value;
+        const end = document.getElementById('sumEnd').value;
+        const win = window.open('', '', 'height=700,width=1000');
+        
+        win.document.write('<html><head><title>Report_' + start + '_to_' + end + '</title>');
+        win.document.write('<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>@page { size: auto; margin: 10mm; } body{font-family:"Hind Siliguri", sans-serif; margin:0;} table{width:100%; border-collapse:collapse; margin-top: 10px;} td, th{border: 1px solid #ddd; padding: 5px; text-align: center; font-size: 10px;} tr { page-break-inside: avoid; } th{background-color: #f1f5f9;} .stats-grid { display:flex; gap:10px; margin-bottom:15px; } .stat-box { border:1px solid #ddd; padding:10px; border-radius:6px; text-align:center; flex:1; } .stat-num { font-size: 1.4rem; font-weight:bold; } .stat-title{ font-size:0.7rem; text-transform:uppercase; color:#666; }</style>');
+        win.document.write('</head><body onload="window.print();window.close()">');
+        win.document.write(`<div style="text-align:center; margin-bottom:20px;"><h2>${db.brand.name} Report</h2></div>`);
+        win.document.write(content);
+        win.document.write('</body></html>');
+        win.document.close();
+    }
+</script>
+</body>
+</html>
